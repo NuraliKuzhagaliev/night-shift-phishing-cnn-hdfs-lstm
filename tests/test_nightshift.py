@@ -74,6 +74,8 @@ def test_score_does_not_depend_on_the_other_rows():
         ('id,events\n007,[E5,E22]\n8,"E5,E7"\n', "utf-8-sig", ["[E5,E22]", "E5,E7"]),
         ("url;intent\nhttps://www.a.com/x,y;legitimate\n", "utf-8", ["https://www.a.com/x,y"]),
         ("URL\nhttps://www.a.com/x,y\n", "utf-16", ["https://www.a.com/x,y"]),
+        ("sep=;\nurl;note\nhttps://a.com;x\n", "utf-8", ["https://a.com"]),
+        ("\n\nurl\rhttps://a.com\rhttps://b.com\r", "utf-8", ["https://a.com", "https://b.com"]),
         ("метка\turl\nнет\thttps://a.com\n", "cp1251", ["https://a.com"]),
     ],
 )
@@ -87,11 +89,27 @@ def test_read_table_keeps_the_input_text(tmp_path, content, encoding, expected):
         assert table["id"].tolist() == ["007", "8"]
 
 
-def test_ambiguous_row_is_rejected(tmp_path):
+@pytest.mark.parametrize(
+    "content, message",
+    [
+        ("events,id\nE5,E22,7\n", "row 2"),
+        ("events,id\nE5,E22\n", "row 2"),
+        ('url,n\nhttps://a.com,1\n"https://b.com,2\nhttps://c.com,3\n', "quotes"),
+        ("PK\x03\x04", "Excel"),
+    ],
+)
+def test_ambiguous_or_damaged_file_is_rejected(tmp_path, content, message):
     source = tmp_path / "in.csv"
-    source.write_text("events,id\nE5,E22,7\n")
-    with pytest.raises(ValueError, match="row 2"):
+    source.write_text(content)
+    with pytest.raises(ValueError, match=message):
         read_table(source)
+
+
+def test_old_scores_are_replaced_and_two_inputs_are_reported(capsys):
+    table = pd.DataFrame({"score": ["1"], "events": ["E5 E22"], "url": ["https://a.com"], "alert": ["0"]})
+    result, _ = score_table(table)
+    assert list(result.columns) == ["events", "url", "score", "alert"]
+    assert "only url is scored" in capsys.readouterr().err
 
 
 def test_unreadable_row_gets_no_score():

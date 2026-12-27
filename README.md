@@ -32,7 +32,7 @@ The datasets are not part of this repository. Create the folder `data/` and put 
 |---|---|
 | `notebooks/01_urls_baseline.ipynb` | classes, split by domain, TF-IDF baseline, format check |
 | `notebooks/02_char_cnn.ipynb` | character CNN and the test table |
-| `notebooks/03_redteam.ipynb` | ten hand-written URLs against the CNN |
+| `notebooks/03_redteam.ipynb` | ten red-team URLs against the CNN |
 | `notebooks/04_hdfs_rnn.ipynb` | HDFS sample, count baseline, LSTM, order test, examples |
 | `notebooks/05_handover.ipynb` | `predict.py` on both files, forecast, CISO brief |
 
@@ -53,6 +53,7 @@ The input needs a column `url` or a column `events` (`E5 E22 E5 E11` or `[E5,E22
 nightshift.py      encoding, both models, training loop, metrics (imported by everything else)
 predict.py         command-line tool
 models/            url_cnn.pt, log_lstm.pt (weights, vocabulary, length, threshold), url_tfidf.joblib, log_counts.joblib
+                   (the threshold of the TF-IDF baseline is in results/task1.json)
 results/           metrics as JSON, 20 test blocks and their scores
 figures/           plots used in the report
 redteam_urls.csv   red-team list; redteam_scored.csv is its scored output

@@ -14,6 +14,11 @@
       "true alerts": 288.8888888888889,
       "false alerts": 5.333333333333334,
       "all alerts": 294.22222222222223
+    },
+    "mail gateway with 1% phishing, random URL formats": {
+      "true alerts": 91.0540370719447,
+      "false alerts": 8643.035353286326,
+      "all alerts": 8734.089390358271
     }
   },
   "neutral": {

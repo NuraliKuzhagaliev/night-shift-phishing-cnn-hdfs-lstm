@@ -13,6 +13,7 @@ URLs are only read as text and are never opened.
 import argparse
 import csv
 import io
+import re
 import sys
 from pathlib import Path
 
@@ -33,6 +34,14 @@ def find_column(names):
     return next((cleaned.index(name) for name in DETECTORS if name in cleaned), None)
 
 
+def parse_csv(text, delimiter):
+    """All rows of the text; an unclosed quote is an error and never swallows rows."""
+    try:
+        return list(csv.reader(io.StringIO(text), delimiter=delimiter, strict=True)) or [[]]
+    except csv.Error as error:
+        raise ValueError(f"the CSV is damaged ({error}), check the quotes") from error
+
+
 def read_table(path):
     """Read a CSV as text, with any common delimiter and encoding.
 
@@ -41,17 +50,21 @@ def read_table(path):
     otherwise the row is ambiguous and the file is rejected.
     """
     raw = Path(path).read_bytes()
+    if raw[:4] == b"PK\x03\x04":
+        raise ValueError("this is an Excel workbook, save it as CSV first")
     encodings = ("utf-16",) if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else ("utf-8-sig", "cp1251")
     for encoding in encodings:
         try:
-            text = raw.decode(encoding).rstrip()
+            text = raw.decode(encoding).strip()
             break
         except UnicodeDecodeError:
             continue
     else:
         raise ValueError("cannot read the text encoding of the file")
+    text = re.sub(r"\Asep=.\s+", "", text, flags=re.IGNORECASE)  # a hint line that Excel writes
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     for delimiter in ",;\t|":
-        header, *rows = list(csv.reader(io.StringIO(text), delimiter=delimiter)) or [[]]
+        header, *rows = parse_csv(text, delimiter)
         position = find_column(header)
         if position is not None:
             break
@@ -65,6 +78,9 @@ def read_table(path):
                     f"row {number} has more fields than the header, put quotes around the {header[position]}"
                 )
             row[width - 1 :] = [delimiter.join(row[width - 1 :])]
+        following = row[position + 1] if position + 1 < len(row) else ""
+        if header[position].strip().lower() == "events" and re.fullmatch(r"\s*E\d+\]?\s*", following, re.IGNORECASE):
+            raise ValueError(f"row {number} has an unquoted event list, put quotes around the events")
         row.extend([""] * (width - len(row)))
     return pd.DataFrame(rows, columns=header, dtype=str)
 
@@ -84,6 +100,11 @@ def score_table(table):
     if position is None:
         raise ValueError(f"the CSV needs a column 'url' or 'events', found: {list(table.columns)}")
     column = str(table.columns[position]).strip().lower()
+    present = {str(name).strip().lower() for name in table.columns}
+    if set(DETECTORS) <= present:
+        print(f"warning: the file has url and events, only {column} is scored", file=sys.stderr)
+    table = table.drop(columns=["score", "alert"], errors="ignore")
+    position = find_column(table.columns)
     model, checkpoint, parse = load_detector(column)
     sequences = [parse(str(value)) for value in table.iloc[:, position].fillna("")]
     readable = [bool(sequence) for sequence in sequences]
@@ -108,9 +129,9 @@ def main():
     arguments = parser.parse_args()
     try:
         result, threshold = score_table(read_table(arguments.input))
+        result.to_csv(arguments.output, index=False)
     except (OSError, ValueError) as error:
         sys.exit(f"error: {error}")
-    result.to_csv(arguments.output, index=False)
     print(
         f"{len(result)} rows scored, {result['alert'].sum()} alerts (threshold {threshold:.4f}) -> {arguments.output}"
     )
