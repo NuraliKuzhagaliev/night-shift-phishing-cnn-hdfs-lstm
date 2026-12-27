@@ -9,7 +9,7 @@ import pytest
 import torch
 
 import nightshift as ns
-from predict import score_table
+from predict import read_table, score_table
 
 
 def test_normalise_url_removes_only_the_format():
@@ -18,7 +18,7 @@ def test_normalise_url_removes_only_the_format():
 
 
 def test_parse_events_accepts_both_notations():
-    assert ns.parse_events("[E5,E22]") == ns.parse_events("E5 E22") == ["E5", "E22"]
+    assert ns.parse_events("[E5,E22]") == ns.parse_events("e5 e22") == ["E5", "E22"]
 
 
 def test_encode_pads_cuts_and_marks_unknown_tokens():
@@ -49,7 +49,7 @@ def test_parameter_counts_match_the_architecture():
 
 
 @pytest.mark.parametrize(
-    "column, values", [("URL", ["https://www.site.org", None]), ("events", ["E5 E22", "[E5,E99]"])]
+    "column, values", [("URL", ["https://www.site.org", "http://site.org/a"]), ("events", ["E5 E22", "[E5,E99]"])]
 )
 def test_score_table_keeps_rows_and_adds_two_columns(column, values):
     table = pd.DataFrame({"id": [7, 8], column: values})
@@ -65,6 +65,39 @@ def test_score_does_not_depend_on_the_other_rows():
     alone = [score_table(pd.DataFrame({"events": [e]}))[0]["score"][0] for e in events]
     assert together.tolist() == pytest.approx(alone)
     assert together[0] > 0.9 and together[1] < 0.1
+
+
+@pytest.mark.parametrize(
+    "content, encoding, expected",
+    [
+        ("events\n[E5,E22,E7]\nE5 E22", "utf-8", ["[E5,E22,E7]", "E5 E22"]),
+        ('id,events\n007,[E5,E22]\n8,"E5,E7"\n', "utf-8-sig", ["[E5,E22]", "E5,E7"]),
+        ("url;intent\nhttps://www.a.com/x,y;legitimate\n", "utf-8", ["https://www.a.com/x,y"]),
+        ("URL\nhttps://www.a.com/x,y\n", "utf-16", ["https://www.a.com/x,y"]),
+        ("метка\turl\nнет\thttps://a.com\n", "cp1251", ["https://a.com"]),
+    ],
+)
+def test_read_table_keeps_the_input_text(tmp_path, content, encoding, expected):
+    source = tmp_path / "in.csv"
+    source.write_bytes(content.encode(encoding))
+    table = read_table(source)
+    column = next(name for name in table.columns if name.lower() in ("url", "events"))
+    assert table[column].tolist() == expected
+    if "id" in table:
+        assert table["id"].tolist() == ["007", "8"]
+
+
+def test_ambiguous_row_is_rejected(tmp_path):
+    source = tmp_path / "in.csv"
+    source.write_text("events,id\nE5,E22,7\n")
+    with pytest.raises(ValueError, match="row 2"):
+        read_table(source)
+
+
+def test_unreadable_row_gets_no_score():
+    result, _ = score_table(pd.DataFrame({"events": ["E5 E22", "", "nothing here"]}))
+    assert result["score"].isna().tolist() == [False, True, True]
+    assert result["alert"].tolist() == [1, 0, 0]
 
 
 def test_wrong_file_gives_a_clear_error(tmp_path):

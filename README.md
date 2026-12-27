@@ -9,7 +9,7 @@ Both are compared with simple baselines, attacked or stress-tested, and shipped 
 
 ## Setup
 
-Python 3.10 or newer (developed on 3.13). A CPU is enough.
+Python 3.12 or newer (developed on 3.13; the pinned packages do not support older versions). A CPU is enough.
 
 ```
 python -m venv .venv
@@ -19,7 +19,7 @@ pip install -r requirements.txt
 
 ## Datasets
 
-The datasets are not part of this repository. Put four files into `data/`:
+The datasets are not part of this repository. Create the folder `data/` and put four files into it:
 
 | File | Source |
 |---|---|
@@ -44,7 +44,7 @@ Run them in this order: each one reads files that an earlier one wrote. Seed 42 
 python predict.py input.csv output.csv
 ```
 
-The input needs a column `url` or a column `events` (`E5 E22 E5 E11` or `[E5,E22,E5,E11]`). The output has the same rows plus `score` (0 to 1) and
+The input needs a column `url` or a column `events` (`E5 E22 E5 E11` or `[E5,E22,E5,E11]`; put quotes around a comma list if another column follows). Comma, semicolon and tab files work. The output has the same rows plus `score` (0 to 1) and
 `alert` (0 or 1, at the threshold chosen on validation). The datasets are not needed for this step. URLs are treated as text and never opened.
 
 ## Files
@@ -56,4 +56,5 @@ models/            url_cnn.pt, log_lstm.pt (weights, vocabulary, length, thresho
 results/           metrics as JSON, 20 test blocks and their scores
 figures/           plots used in the report
 redteam_urls.csv   red-team list; redteam_scored.csv is its scored output
+tests/             fast checks without the datasets: python -m pytest
 ```

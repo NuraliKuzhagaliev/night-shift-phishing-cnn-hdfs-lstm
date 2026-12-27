@@ -36,8 +36,8 @@ def normalise_url(url):
 
 
 def parse_events(text):
-    """'[E5,E22]' or 'E5 E22' -> ['E5', 'E22']."""
-    return re.findall(r"E\d+", str(text))
+    """'[E5,E22]' or 'e5 e22' -> ['E5', 'E22']."""
+    return re.findall(r"E\d+", str(text).upper())
 
 
 def build_vocab(sequences):

@@ -5,12 +5,16 @@ Usage:
 
 The input needs a column `url` (character CNN) or a column `events` (LSTM), for
 example "E5 E22 E5 E11". The output has the same rows and two new columns:
-score (probability of phishing or anomaly, 0 to 1) and alert (0 or 1).
+score (probability of phishing or anomaly, 0 to 1) and alert (0 or 1). A row
+without a readable input gets an empty score and a warning.
 URLs are only read as text and are never opened.
 """
 
 import argparse
+import csv
+import io
 import sys
+from pathlib import Path
 
 import pandas as pd
 import torch
@@ -21,6 +25,48 @@ DETECTORS = {
     "url": ("url_cnn.pt", ns.CharCNN, lambda text: text.strip()),
     "events": ("log_lstm.pt", ns.LogLSTM, ns.parse_events),
 }
+
+
+def find_column(names):
+    """Position of the first column called url or events, or None."""
+    cleaned = [str(name).strip().lower() for name in names]
+    return next((cleaned.index(name) for name in DETECTORS if name in cleaned), None)
+
+
+def read_table(path):
+    """Read a CSV as text, with any common delimiter and encoding.
+
+    An unquoted comma list such as [E5,E22] makes a row longer than the header.
+    The extra fields are joined again if the input column is the last one;
+    otherwise the row is ambiguous and the file is rejected.
+    """
+    raw = Path(path).read_bytes()
+    encodings = ("utf-16",) if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else ("utf-8-sig", "cp1251")
+    for encoding in encodings:
+        try:
+            text = raw.decode(encoding).rstrip()
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        raise ValueError("cannot read the text encoding of the file")
+    for delimiter in ",;\t|":
+        header, *rows = list(csv.reader(io.StringIO(text), delimiter=delimiter)) or [[]]
+        position = find_column(header)
+        if position is not None:
+            break
+    else:
+        raise ValueError(f"the CSV needs a column 'url' or 'events', the first line is: {text.splitlines()[:1]}")
+    width = len(header)
+    for number, row in enumerate(rows, start=2):
+        if len(row) > width:
+            if position != width - 1:
+                raise ValueError(
+                    f"row {number} has more fields than the header, put quotes around the {header[position]}"
+                )
+            row[width - 1 :] = [delimiter.join(row[width - 1 :])]
+        row.extend([""] * (width - len(row)))
+    return pd.DataFrame(rows, columns=header, dtype=str)
 
 
 def load_detector(column):
@@ -34,15 +80,15 @@ def load_detector(column):
 
 def score_table(table):
     """Return a copy of the table with the columns score and alert."""
-    names = {str(name).strip().lower(): name for name in table.columns}
-    column = next((name for name in DETECTORS if name in names), None)
-    if column is None:
+    position = find_column(table.columns)
+    if position is None:
         raise ValueError(f"the CSV needs a column 'url' or 'events', found: {list(table.columns)}")
+    column = str(table.columns[position]).strip().lower()
     model, checkpoint, parse = load_detector(column)
-    sequences = [parse(str(value)) for value in table[names[column]].fillna("")]
-    empty = sum(not sequence for sequence in sequences)
-    if empty:
-        print(f"warning: {empty} row(s) have no readable {column}, do not trust their score", file=sys.stderr)
+    sequences = [parse(str(value)) for value in table.iloc[:, position].fillna("")]
+    readable = [bool(sequence) for sequence in sequences]
+    if not all(readable):
+        print(f"warning: {readable.count(False)} row(s) have no readable {column} and get no score", file=sys.stderr)
     cut = sum(len(sequence) > checkpoint["max_len"] for sequence in sequences)
     if cut:
         print(f"note: {cut} row(s) are longer than {checkpoint['max_len']}, the rest is not read", file=sys.stderr)
@@ -50,6 +96,7 @@ def score_table(table):
     score = ns.predict_scores(model, x, lengths) if len(table) else []
     result = table.copy()
     result["score"] = score
+    result["score"] = result["score"].where(readable)
     result["alert"] = (result["score"] >= checkpoint["threshold"]).astype(int)
     return result, checkpoint["threshold"]
 
@@ -60,7 +107,7 @@ def main():
     parser.add_argument("output", help="where to write the scored CSV")
     arguments = parser.parse_args()
     try:
-        result, threshold = score_table(pd.read_csv(arguments.input))
+        result, threshold = score_table(read_table(arguments.input))
     except (OSError, ValueError) as error:
         sys.exit(f"error: {error}")
     result.to_csv(arguments.output, index=False)
