@@ -1,0 +1,58 @@
+{
+  "rows": 235795,
+  "domains": 220086,
+  "phishing_share": 0.42810492164804176,
+  "shares": {
+    "legitimate": {
+      "starts with https://": 1.0,
+      "contains www.": 1.0,
+      "starts with https://www.": 1.0,
+      "has a / after the domain": 0.0,
+      "contains a digit": 0.026399703374119392
+    },
+    "phishing": {
+      "starts with https://": 0.48735449997523406,
+      "contains www.": 0.41454257268809747,
+      "starts with https://www.": 0.024260736044380605,
+      "has a / after the domain": 0.5986230125315766,
+      "contains a digit": 0.47554608945465354
+    }
+  },
+  "splits": [
+    {
+      "split": "train",
+      "rows": 165452,
+      "phishing": 0.429284626356889,
+      "share of rows": 0.7016773044381772,
+      "domains": 154060
+    },
+    {
+      "split": "val",
+      "rows": 35380,
+      "phishing": 0.42662521198417186,
+      "share of rows": 0.150045590449331,
+      "domains": 33013
+    },
+    {
+      "split": "test",
+      "rows": 34963,
+      "phishing": 0.4240196779452564,
+      "share of rows": 0.14827710511249179,
+      "domains": 33013
+    }
+  ],
+  "tfidf_val_pr_auc": {
+    "0.1": 0.9984425407197524,
+    "1": 0.9989040355343732,
+    "10": 0.9991761267956409
+  },
+  "best_c": 10,
+  "tfidf_threshold": 0.21768999099731445,
+  "format_check": {
+    "random guess (prevalence)": 0.42662521198417186,
+    "one rule: no https://www.": 0.9858688603987089,
+    "one rule: has a path after normalisation": 0.5886394872516627,
+    "TF-IDF, raw URL": 0.9991761267956409,
+    "TF-IDF, normalised URL": 0.9455676349188842
+  }
+}

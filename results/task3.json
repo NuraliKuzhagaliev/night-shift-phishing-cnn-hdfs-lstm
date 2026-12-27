@@ -1,0 +1,107 @@
+{
+  "threshold": 0.13864563587409376,
+  "table": [
+    {
+      "url": "https://www.paypal-account-verify.com",
+      "intent": "phishing",
+      "technique": "shortcut: https://www., no path",
+      "score": 0.011982661087872352,
+      "alert": 0,
+      "fooled": true
+    },
+    {
+      "url": "https://www.microsoft-password-reset.com",
+      "intent": "phishing",
+      "technique": "shortcut: https://www., no path",
+      "score": 0.01400046639008164,
+      "alert": 0,
+      "fooled": true
+    },
+    {
+      "url": "https://www.paypal.com.signin-help.com",
+      "intent": "phishing",
+      "technique": "brand name in a subdomain",
+      "score": 0.009921428175383015,
+      "alert": 0,
+      "fooled": true
+    },
+    {
+      "url": "https://www.rnicrosoft-support.com",
+      "intent": "phishing",
+      "technique": "look-alike characters (rn for m)",
+      "score": 0.015299370440577439,
+      "alert": 0,
+      "fooled": true
+    },
+    {
+      "url": "https://www.goog1e-accounts.com",
+      "intent": "phishing",
+      "technique": "look-alike characters (1 for l)",
+      "score": 0.00446990328183554,
+      "alert": 0,
+      "fooled": true
+    },
+    {
+      "url": "http://www.greenvalley-school.org",
+      "intent": "legitimate",
+      "technique": "shortcut: http:// instead of https://",
+      "score": 0.9999988574416863,
+      "alert": 1,
+      "fooled": true
+    },
+    {
+      "url": "https://riverside-bakery.com",
+      "intent": "legitimate",
+      "technique": "shortcut: no www.",
+      "score": 0.9999981348590208,
+      "alert": 1,
+      "fooled": true
+    },
+    {
+      "url": "https://www.lakeside-museum.org/",
+      "intent": "legitimate",
+      "technique": "trailing slash",
+      "score": 0.9999644799778028,
+      "alert": 1,
+      "fooled": true
+    },
+    {
+      "url": "https://www.northlake-library.org/opening-hours",
+      "intent": "legitimate",
+      "technique": "ordinary path",
+      "score": 0.9935491841150631,
+      "alert": 1,
+      "fooled": true
+    },
+    {
+      "url": "https://www.hillside-university.edu/courses/2026/spring/deep-learning/syllabus.html",
+      "intent": "legitimate",
+      "technique": "long path",
+      "score": 0.9999999975216951,
+      "alert": 1,
+      "fooled": true
+    }
+  ],
+  "control": {
+    "original URL": {
+      "phishing hosts flagged": 0.9978793590951932,
+      "legitimate hosts flagged": 0.0003451506335979488
+    },
+    "https://www.HOST": {
+      "phishing hosts flagged": 0.27929626138862707,
+      "legitimate hosts flagged": 0.0003451506335979488
+    },
+    "https://www.HOST/": {
+      "phishing hosts flagged": 0.9997643732327992,
+      "legitimate hosts flagged": 1.0
+    },
+    "https://HOST": {
+      "phishing hosts flagged": 0.9987433239082626,
+      "legitimate hosts flagged": 1.0
+    },
+    "http://www.HOST": {
+      "phishing hosts flagged": 1.0,
+      "legitimate hosts flagged": 1.0
+    }
+  }
+}

@@ -1,0 +1,11 @@
+url,intent,technique
+https://www.paypal-account-verify.com,phishing,"shortcut: https://www., no path"
+https://www.microsoft-password-reset.com,phishing,"shortcut: https://www., no path"
+https://www.paypal.com.signin-help.com,phishing,brand name in a subdomain
+https://www.rnicrosoft-support.com,phishing,look-alike characters (rn for m)
+https://www.goog1e-accounts.com,phishing,look-alike characters (1 for l)
+http://www.greenvalley-school.org,legitimate,shortcut: http:// instead of https://
+https://riverside-bakery.com,legitimate,shortcut: no www.
+https://www.lakeside-museum.org/,legitimate,trailing slash
+https://www.northlake-library.org/opening-hours,legitimate,ordinary path
+https://www.hillside-university.edu/courses/2026/spring/deep-learning/syllabus.html,legitimate,long path

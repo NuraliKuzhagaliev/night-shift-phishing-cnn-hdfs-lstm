@@ -1,0 +1,32 @@
+{
+  "rows": {
+    "new URLs, same mix as the dataset (42.4% phishing)": {
+      "true alerts": 4227.612047021137,
+      "false alerts": 3.7182164001944913,
+      "all alerts": 4231.330263421331
+    },
+    "mail gateway with 1% phishing, same URL format": {
+      "true alerts": 99.70320404721754,
+      "false alerts": 6.390902770880921,
+      "all alerts": 106.09410681809847
+    },
+    "new HDFS blocks (2.9% anomalies)": {
+      "true alerts": 288.8888888888889,
+      "false alerts": 5.333333333333334,
+      "all alerts": 294.22222222222223
+    }
+  },
+  "neutral": {
+    "PR-AUC": 0.4437304548355152,
+    "F1": 0.5516404558540126,
+    "Precision": 0.3956790334141097,
+    "Recall": 0.910540370719447,
+    "FPR": 0.873033874069326,
+    "TN": 2575,
+    "FP": 17706,
+    "FN": 1139,
+    "TP": 11593,
+    "Alerts per 10,000": 8874.988640838457
+  },
+  "neutral_prevalence": 0.3856662526883349
+}

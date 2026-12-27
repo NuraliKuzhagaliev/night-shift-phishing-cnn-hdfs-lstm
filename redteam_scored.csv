@@ -1,0 +1,11 @@
+url,intent,technique,score,alert
+https://www.paypal-account-verify.com,phishing,"shortcut: https://www., no path",0.011982661087872352,0
+https://www.microsoft-password-reset.com,phishing,"shortcut: https://www., no path",0.01400046639008164,0
+https://www.paypal.com.signin-help.com,phishing,brand name in a subdomain,0.009921428175383015,0
+https://www.rnicrosoft-support.com,phishing,look-alike characters (rn for m),0.015299370440577439,0
+https://www.goog1e-accounts.com,phishing,look-alike characters (1 for l),0.00446990328183554,0
+http://www.greenvalley-school.org,legitimate,shortcut: http:// instead of https://,0.9999988574416863,1
+https://riverside-bakery.com,legitimate,shortcut: no www.,0.9999981348590208,1
+https://www.lakeside-museum.org/,legitimate,trailing slash,0.9999644799778028,1
+https://www.northlake-library.org/opening-hours,legitimate,ordinary path,0.9935491841150631,1
+https://www.hillside-university.edu/courses/2026/spring/deep-learning/syllabus.html,legitimate,long path,0.9999999975216951,1
